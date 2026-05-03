@@ -57,6 +57,7 @@ N월 N일 디모데부 참석자
 3. **표에서 숨기기** 목록에서 새 날짜 (예: `5/3`) 찾기
 4. 눈 아이콘 클릭 → **표에 표시하기**로 이동
 5. 두 DB 모두 반복
+<img width="2037" height="1116" alt="image" src="https://github.com/user-attachments/assets/8578a023-6547-4062-a48b-d9942cd97e91" />
 
 ---
 
