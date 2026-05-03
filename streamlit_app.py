@@ -93,6 +93,15 @@ def mark_attendance(page_id, date_str):
     res.raise_for_status()
 
 
+def update_total(pages, date_str, count):
+    if "합계" in pages:
+        requests.patch(
+            f"https://api.notion.com/v1/pages/{pages['합계']}",
+            headers=HEADERS,
+            json={"properties": {date_str: {"rich_text": [{"text": {"content": str(count)}}]}}},
+        ).raise_for_status()
+
+
 # ── UI ──────────────────────────────────────────────
 st.set_page_config(page_title="디모데 출석 체크", page_icon="✅")
 st.title("✅ 디모데 출석 체크")
@@ -118,25 +127,31 @@ if st.button("출석 체크 실행", type="primary", use_container_width=True):
                 db2 = get_all_pages(DB_2_ID)
 
             col1, col2 = st.columns(2)
+            count1, count2 = 0, 0
 
             with col1:
                 st.subheader("1부")
                 for name in part1:
-                    if name in db1:
+                    if name in db1 and name != "합계":
                         mark_attendance(db1[name], date_str)
                         st.success(f"✓ {name}")
-                    else:
+                        count1 += 1
+                    elif name != "합계":
                         st.error(f"✗ {name} — DB에 없음")
 
             with col2:
                 st.subheader("2부")
                 for name in part2:
-                    if name in db2:
+                    if name in db2 and name != "합계":
                         mark_attendance(db2[name], date_str)
                         st.success(f"✓ {name}")
-                    else:
+                        count2 += 1
+                    elif name != "합계":
                         st.error(f"✗ {name} — DB에 없음")
 
+            update_total(db1, date_str, count1)
+            update_total(db2, date_str, count2)
+            st.success(f"합계 — 1부 **{count1}명** / 2부 **{count2}명**")
             st.balloons()
 
         except Exception as e:
